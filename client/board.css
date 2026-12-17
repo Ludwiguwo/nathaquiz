@@ -1,0 +1,355 @@
+.stage {
+  container-type: inline-size;
+  width: min(100%, calc((100dvh - 214px) * 16 / 9));
+  margin: auto;
+  min-width: min(100%, 610px);
+}
+.broadcast {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+.broadcast .stage {
+  width: min(100vw, 177.77778dvh);
+  min-width: 0;
+}
+.board {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: grid;
+  grid-template-rows: 28% 34% 38%;
+  padding: 0 0.7% 1.15%;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.1cqw;
+  color: white;
+}
+.broadcast .board {
+  border-radius: 0;
+}
+.board:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #2b0d1e;
+}
+.board:has(.cutout):before {
+  bottom: 40%;
+}
+.questionHead {
+  display: grid;
+  grid-template-columns: 19.5% 1fr 19.5%;
+  align-items: center;
+  text-align: center;
+  gap: 1%;
+}
+.questionHead .logo {
+  width: 16cqw;
+  margin: auto;
+}
+.round {
+  font-size: 2cqw;
+  line-height: 1;
+  font-weight: 840;
+  text-transform: uppercase;
+}
+.round strong {
+  font-size: 6.7cqw;
+  display: block;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.question {
+  min-width: 0;
+  align-self: center;
+}
+.cue {
+  color: #ff548e;
+  font-size: 2.25cqw;
+  line-height: 1.1;
+  text-transform: uppercase;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8cqw;
+  overflow-wrap: anywhere;
+}
+.question h2 {
+  margin: 0.65cqw 0 0;
+  font-size: 4.7cqw;
+  line-height: 1.04;
+  font-weight: 865;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  animation: openQuestion 0.36s ease-out;
+}
+.question h2.short {
+  font-size: 3.26cqw;
+}
+.question h2.medium {
+  font-size: 2.37cqw;
+}
+.question h2.long {
+  font-size: 1.88cqw;
+}
+.lastSolution {
+  color: #ffd4e4;
+  font-size: 1.55cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.time {
+  color: var(--ink);
+  font-weight: 750;
+  display: inline-flex;
+  font-size: 1.75cqw;
+  align-items: center;
+  gap: 0.25cqw;
+  font-variant-numeric: tabular-nums;
+}
+.time.low {
+  color: #ffdb97;
+}
+.time svg {
+  width: 1.65cqw;
+  height: 1.65cqw;
+}
+.scores,
+.lineup {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.65cqw;
+  min-height: 0;
+}
+.scores {
+  padding: 0 0 1.4cqw;
+}
+.column,
+.categories {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  grid-auto-flow: row;
+  align-items: center;
+  transform: scaleY(-1);
+}
+.categories span,
+.rung {
+  transform: scaleY(-1);
+}
+.categories span {
+  text-align: center;
+  font-size: 2.05cqw;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.categories .small {
+  font-size: 1.38cqw;
+  overflow-wrap: anywhere;
+}
+.categories span.chosen {
+  color: #ff508b;
+}
+.rung {
+  background: #612d47;
+  display: grid;
+  place-items: center;
+  height: 65%;
+  margin: 0 2%;
+  border-radius: 0.35cqw;
+  transition: background 0.3s ease;
+}
+.rung svg {
+  width: 1.25cqw;
+  height: 1.25cqw;
+}
+.rung.done {
+  background: #ae4c6e;
+}
+.rung.done svg {
+  height: 1.8cqw;
+  width: 2cqw;
+  animation: checkIn 0.4s ease;
+}
+.rung.here {
+  background: #ffbed2;
+  color: #49132a;
+}
+.rung.focus {
+  background: #f51a64;
+}
+.lineup {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.lineup:before {
+  content: '';
+  position: absolute;
+  inset: -1.6cqw -1cqw -1.6cqw;
+  z-index: -1;
+  background: #210819;
+}
+.lineup:has(.cutout):before {
+  display: none;
+}
+.seat {
+  isolation: isolate;
+  position: relative;
+  min-width: 0;
+  border-radius: 0.42cqw;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.seat:not(.cutout) {
+  background: #2b0d1e;
+}
+.seat.active {
+  box-shadow: inset 0 0 0 0.33cqw var(--pink);
+}
+.seat.active:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1.7cqw var(--pink);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.portrait {
+  position: absolute;
+  inset: 0 0 15%;
+  z-index: -1;
+}
+.standin {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #491a32;
+  color: #e39bb8;
+}
+.standin svg {
+  width: 32%;
+  height: auto;
+  stroke-width: 1.3;
+}
+.seat small {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  font-weight: 700;
+  font-size: 6cqw;
+  background: var(--bg);
+  padding: 1cqw 3cqw;
+  border-radius: 5cqw;
+}
+.seat .strap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  max-width: 96%;
+  min-width: 62%;
+  height: 17%;
+  font-size: 10cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  background: #2b0d1e;
+  padding: 0 4cqw;
+  border-radius: 2cqw 2cqw 0 0;
+}
+.strap b {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.strap svg {
+  width: 14cqw;
+  flex-shrink: 0;
+  height: 14cqw;
+  transform: rotate(-12deg);
+}
+.strap svg.used {
+  opacity: 0.42;
+}
+.seat.active .strap {
+  background: var(--pink);
+}
+.seat.moderator .strap {
+  background: #ffb6cb;
+  color: #350e22;
+}
+.seat.vacant {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.seat.vacant svg {
+  width: 18%;
+  height: auto;
+}
+.seat.cutout .strap {
+  border-radius: 0;
+  width: 100%;
+  max-width: none;
+}
+.celebration {
+  inset: 0;
+  position: absolute;
+  pointer-events: none;
+}
+.celebration i {
+  width: 0.68cqw;
+  height: 0.9cqw;
+  background: #ffacc8;
+  position: absolute;
+  top: -4%;
+  animation: rain 3s ease-in 3;
+}
+.celebration i:nth-child(even) {
+  background: var(--pink);
+}
+.celebration i:nth-child(3n) {
+  background: #ffbc53;
+}
+@keyframes rain {
+  to {
+    transform: translate(-3cqw, 63cqw) rotate(680deg);
+  }
+}
+@keyframes openQuestion {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.4em);
+  }
+}
+@keyframes checkIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* Back the entire row except the streamer's own camera. The shadow follows
+   the actual grid track so changing seats needs no pixel coordinates. */
+.lineup:has(.cutout) {
+  clip-path: inset(-1.6cqw -1cqw);
+}
+.seat.cutout {
+  box-shadow: 0 0 0 110cqw #210819;
+  z-index: -1;
+}

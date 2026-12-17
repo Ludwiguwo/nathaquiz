@@ -1,0 +1,12 @@
+*
+!client/
+!public/
+!server/
+!shared/
+!tests/
+!index.html
+!package.json
+!package-lock.json
+!tsconfig.json
+!playwright.config.ts
+!vite.config.ts
