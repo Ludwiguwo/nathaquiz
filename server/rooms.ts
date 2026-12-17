@@ -1,5 +1,4 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
-import { DatabaseSync } from 'node:sqlite'
 import type { Server, Socket } from 'socket.io'
 import type { Action, Entry, Game, Session, Snapshot } from '../shared/types'
 import { newGame, tick, transition } from '../shared/engine'
@@ -7,7 +6,7 @@ import { builtinPack, validatePack } from './questions'
 import { registerMedia } from './media'
 import { botMove, practicePlayers, type BotMove } from './bots'
 
-const day = 86_400_000
+export const day = 86_400_000
 const secret = () => randomBytes(32).toString('base64url')
 const ticket = () => ({ token: secret(), broadcast: secret() })
 type SavedRoom = {
@@ -65,18 +64,17 @@ function snapshot(room: Room, session: Session): Snapshot {
   }
 }
 
-export function registerRooms(io: Server, file: string) {
-  const db = new DatabaseSync(file)
-  db.exec(
-    'PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, updated INTEGER, state TEXT)',
-  )
-  const upsert = db.prepare('INSERT OR REPLACE INTO rooms VALUES(?, ?, ?)')
-  const select = db.prepare('SELECT state FROM rooms WHERE code=? AND updated>?')
-  const prune = db.prepare('DELETE FROM rooms WHERE updated<?')
-  const end = db.prepare('DELETE FROM rooms WHERE code=?')
+type Query = (sql: string, ...args: (string | number)[]) => Iterable<Record<string, unknown>>
+
+export function registerRooms(io: Server, query: Query) {
+  query('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY, updated INTEGER, state TEXT)')
+  function select(code: string) {
+    const [row] = query('SELECT state FROM rooms WHERE code=? AND updated>?', code, Date.now() - day)
+    return row
+  }
   const active = new Map<string, Room>()
   function save(room: Room, state: SavedRoom) {
-    upsert.run(state.code, Date.now(), JSON.stringify(state))
+    query('INSERT OR REPLACE INTO rooms VALUES(?, ?, ?)', state.code, Date.now(), JSON.stringify(state))
     room.state = state
   }
   function broadcast(room: Room) {
@@ -110,7 +108,7 @@ export function registerRooms(io: Server, file: string) {
       let code: string
       do {
         code = String(randomInt(100000, 1000000))
-      } while (active.has(code) || select.get(code, Date.now() - day))
+      } while (active.has(code) || select(code))
       const state = {
         code,
         uid: randomUUID(),
@@ -127,7 +125,7 @@ export function registerRooms(io: Server, file: string) {
     requireThat(typeof code === 'string' && /^\d{6}$/.test(code), 'Gib den sechsstelligen Raumcode ein.')
     let room = active.get(code)
     if (!room) {
-      const row = select.get(code, Date.now() - day)
+      const row = select(code)
       requireThat(row, 'Kein Raum mit diesem Code gefunden.')
       room = { state: JSON.parse(String(row.state)), connections: new Map() }
       pauseIfNeeded(room)
@@ -180,7 +178,7 @@ export function registerRooms(io: Server, file: string) {
   }
   function closeLobby(room: Room) {
     const { code } = room.state
-    end.run(code)
+    query('DELETE FROM rooms WHERE code=?', code)
     active.delete(code)
     // Disconnect callbacks must not save the closed room again.
     const sockets = Array.from(room.connections.keys())
@@ -207,6 +205,7 @@ export function registerRooms(io: Server, file: string) {
     store(room, { game: transition(game, id, action, Date.now()) }, action.type !== 'claim')
   }
 
+  let timer: ReturnType<typeof setInterval> | undefined
   io.on('connection', (socket) => {
     let room: Room, session: Session
     try {
@@ -218,6 +217,9 @@ export function registerRooms(io: Server, file: string) {
     }
     const { code, id, viewer } = session
     active.set(code, room)
+    timer ??= setInterval(() => {
+      for (const room of active.values()) advance(room)
+    }, 100)
     room.connections.set(socket, session)
     for (const [s, user] of room.connections)
       if (user.id === id && s !== socket) {
@@ -228,10 +230,15 @@ export function registerRooms(io: Server, file: string) {
     socket.emit('session', session)
     broadcast(room)
     socket.on('disconnect', () => {
-      if (!room.connections.delete(socket)) return
-      if (id === 'host' && ![...room.connections.values()].some((s) => s.id === 'host')) pauseIfNeeded(room)
-      if (room.connections.size === 0) active.delete(code)
-      else broadcast(room)
+      if (room.connections.delete(socket)) {
+        if (id === 'host' && ![...room.connections.values()].some((s) => s.id === 'host')) pauseIfNeeded(room)
+        if (room.connections.size === 0) active.delete(code)
+        else broadcast(room)
+      }
+      if (!active.size) {
+        clearInterval(timer)
+        timer = undefined
+      }
     })
     socket.on('leave', () => {
       if (viewer || room.state.game.phase !== 'lobby') socket.disconnect(true)
@@ -256,18 +263,9 @@ export function registerRooms(io: Server, file: string) {
       }
     })
   })
-  const timer = setInterval(() => {
-    for (const room of active.values()) advance(room)
-  }, 100)
   function cleanup() {
     for (const room of active.values()) save(room, room.state)
-    prune.run(Date.now() - day)
+    query('DELETE FROM rooms WHERE updated<?', Date.now() - day)
   }
-  cleanup()
-  const expiry = setInterval(cleanup, 3600000)
-  return () => {
-    clearInterval(timer)
-    clearInterval(expiry)
-    db.close()
-  }
+  return { cleanup, dispose: () => clearInterval(timer) }
 }

@@ -55,6 +55,14 @@ Ohne die drei LiveKit-Variablen nutzt die App direkte WebRTC-Verbindungen ohne S
 
 Im selben Tab stellt ein Neuladen den Platz wieder her. Beim Verbindungsverlust des Hosts pausiert das Spiel. Den ursprünglichen Tab aufbewahren. Beim Schließen des Tabs kann die private Sitzungskennung verloren gehen. Kamera und Mikrofon nach einem Neuladen erneut freigeben. Die Datenbank enthält aktuelle Antworten und Zugangskennungen. Das Verzeichnis privat halten. Inaktive Räume verfallen nach 24 Stunden und werden stündlich bereinigt. Die App speichert keine Video- oder Audioaufnahmen.
 
+### Cloudflare Workers
+
+Der Worker liefert den Build aus `dist/` aus. Ein Durable Object verwaltet die Raumcodes und WebSockets aller Shows und speichert Spielstände in seiner eigenen SQLite-Datenbank. Lokale Spielstände und Geräte bleiben auf dem eigenen Rechner. Host und Spieler müssen dieselbe Website öffnen.
+
+- Nach `npm ci` und `npm run build` startet `npx wrangler dev --local` die lokale Cloudflare-Umgebung. `npm run check:worker` prüft die Worker-Typen und das Deployment-Paket und führt die Browsertests lokal unter Workers aus.
+- Für automatische Deployments auf GitHub die Actions-Secrets `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN` für das Zielkonto setzen. Der Workflow prüft Änderungen auf `main` und veröffentlicht den Worker nach bestandenen Tests. Ein manuelles Deployment mit eingerichtetem Wrangler ist über `npm run deploy` möglich.
+- Für Video und Audio über getrennte Netze die drei LiveKit-Werte als Worker-Secrets hinterlegen. Ohne LiveKit ist der direkte Medienmodus für Tests im selben Netz gedacht. Die öffentliche Website erlaubt jedem Besucher, Räume zu erstellen. Einladungen und OBS-Links privat halten.
+
 ### Container
 
 ```sh

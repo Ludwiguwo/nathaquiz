@@ -4,6 +4,7 @@
 !server/
 !shared/
 !tests/
+!worker/
 !index.html
 !package.json
 !package-lock.json

@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { Server } from 'socket.io'
 import { io as connect, type Socket } from 'socket.io-client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { registerRooms } from '../server/rooms'
+import { openRooms } from '../server/sqlite'
 import type { Action, Entry, Session, Snapshot } from '../shared/types'
 
 type Peer = { socket: Socket; session: Session; state: Snapshot }
@@ -14,7 +14,7 @@ const sockets: Socket[] = []
 beforeEach(async () => {
   const http = createServer()
   io = new Server(http)
-  dispose = registerRooms(io, ':memory:')
+  dispose = openRooms(io, ':memory:')
   await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve))
   const address = http.address()
   if (!address || typeof address === 'string') throw new Error('Missing test port')

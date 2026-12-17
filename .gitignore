@@ -3,6 +3,9 @@ dist/
 data/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
 !.env.example
 test-results/
 playwright-report/

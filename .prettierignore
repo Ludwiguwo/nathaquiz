@@ -1,6 +1,7 @@
 data/
 dist/
 node_modules/
+.wrangler/
 test-results/
 package-lock.json
 playwright-report/

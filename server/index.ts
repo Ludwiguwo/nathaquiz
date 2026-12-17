@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import express from 'express'
 import { Server } from 'socket.io'
-import { registerRooms } from './rooms'
+import { openRooms } from './sqlite'
 
 const app = express()
 app.disable('x-powered-by')
@@ -24,7 +24,7 @@ const io = new Server(server, {
 })
 const file = resolve(process.env.DATABASE_PATH || 'data/rooms.sqlite')
 mkdirSync(dirname(file), { recursive: true })
-const dispose = registerRooms(io, file)
+const dispose = openRooms(io, file)
 app.get('/health', (_req, res) => {
   res.json({ ok: true })
 })

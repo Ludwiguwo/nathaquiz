@@ -23,7 +23,7 @@ export function useRoom(entry: Entry, exit: (error?: string) => void) {
   const [connected, setConnected] = useState(false)
   const socket = useRef<Socket | null>(null)
   useEffect(() => {
-    const s = io({ auth: entry, forceNew: true, autoConnect: false })
+    const s = io({ auth: entry, forceNew: true, autoConnect: false, transports: ['websocket'] })
     socket.current = s
     s.on('session', (session: Session) => {
       if (!session.viewer) {
